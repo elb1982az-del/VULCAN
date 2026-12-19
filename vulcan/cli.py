@@ -35,7 +35,7 @@ def build_parser():
     run = sub.add_parser("run", help="Run an exploit against an explicitly authorized target")
     run.add_argument("--module", required=True)
     run.add_argument("--target", required=True)
-    run.add_argument("--confirm", required=True)
+    run.add_argument("--confirm")
     run.add_argument("--port", type=int)
     run.add_argument("--option", action="append", default=[])
     run.add_argument("--timeout", type=float)
