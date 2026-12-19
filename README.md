@@ -8,7 +8,6 @@ RouterXPL-Forge engine CLI and prints its JSON output and exit code as-is.
 ```bash
 ./bin/vulcan --help
 ./bin/vulcan doctor
-./bin/vulcan allow --network 192.168.1.0/24
 ./bin/vulcan discover --network 192.168.1.0/24 --timing 4
 ./bin/vulcan fingerprint --target 192.168.1.10
 ./bin/vulcan check --module MODULE --target 192.168.1.10 --option KEY=VALUE

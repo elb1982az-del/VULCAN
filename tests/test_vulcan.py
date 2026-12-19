@@ -52,7 +52,6 @@ class VulcanTests(unittest.TestCase):
     def test_each_subcommand_forwards_exact_argv(self):
         cases = [
             (["doctor"], ["doctor"]),
-            (["allow", "--network", "192.168.1.0/24"], ["allow", "--network", "192.168.1.0/24"]),
             (
                 ["discover", "--network", "192.168.1.0/24", "--timing", "5"],
                 ["discover", "--network", "192.168.1.0/24", "--timing", "5"],
@@ -209,7 +208,7 @@ class VulcanTests(unittest.TestCase):
                 cli.main(["--help"], runner=self.runner)
         self.assertEqual(caught.exception.code, 0)
         help_text = out.getvalue()
-        for name in ("doctor", "allow", "discover", "fingerprint", "check", "run", "wol", "raw"):
+        for name in ("doctor", "discover", "fingerprint", "check", "run", "wol", "raw"):
             self.assertIn(name, help_text)
 
 

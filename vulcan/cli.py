@@ -15,8 +15,6 @@ def build_parser():
 
     sub.add_parser("doctor", help="Verify the EmbedXPL engine is importable")
 
-    allow = sub.add_parser("allow", help="Write one lab CIDR to the allowlist")
-    allow.add_argument("--network", required=True, help="Private IPv4 CIDR, e.g. 192.168.0.0/24")
 
     discover = sub.add_parser("discover", help="Discover live devices on a CIDR")
     discover.add_argument("--network", required=True)
