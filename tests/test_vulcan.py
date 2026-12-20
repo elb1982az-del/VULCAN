@@ -57,7 +57,6 @@ class VulcanTests(unittest.TestCase):
             ["-T", "/tmp/targets.txt"],
             ["--infra", "ot", "--context", "ics", "--target", "192.168.1.0/24"],
             ["--help"],
-            [],
         ]
         for argv in cases:
             with self.subTest(argv=argv):
@@ -85,6 +84,23 @@ class VulcanTests(unittest.TestCase):
         code, stdout, _ = self.invoke(argv)
         self.assertEqual(code, 0)
         self.assertEqual(stdout, expected_stdout(argv))
+
+    def test_no_args_spawns_interactive_pty(self):
+        class Stub:
+            def __init__(self):
+                self.spawned = None
+
+            def spawn(self, args):
+                self.spawned = list(args)
+                return 7
+
+            def run(self, args):
+                raise AssertionError("run must not be used for interactive launch")
+
+        stub = Stub()
+        code = cli.main([], runner=stub)
+        self.assertEqual(code, 7)
+        self.assertEqual(stub.spawned, [])
 
     def test_no_added_flags(self):
         argv = ["-m", "scanners/autopwn"]

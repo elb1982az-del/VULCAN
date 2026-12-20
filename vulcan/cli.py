@@ -14,6 +14,9 @@ def main(argv=None, runner=None):
     if runner is None:
         runner = EngineRun()
 
+    if not argv:
+        return runner.spawn(argv)
+
     exit_code, stdout, stderr = runner.run(argv)
     if stdout:
         sys.stdout.write(stdout)

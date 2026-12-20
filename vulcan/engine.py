@@ -1,6 +1,7 @@
 """Run the original EmbedXPL-Forge engine CLI as a subprocess."""
 
 import os
+import pty
 import subprocess
 
 ENGINE_ROOT = "/opt/EmbedXPL-Forge"
@@ -16,7 +17,21 @@ class EngineRun:
         self.entry = entry
         self.cwd = cwd
 
+    def argv(self, args):
+        return [self.python, self.entry, *args]
+
     def run(self, args):
-        argv = [self.python, self.entry, *args]
-        result = subprocess.run(argv, cwd=self.cwd, capture_output=True, text=True)
+        result = subprocess.run(self.argv(args), cwd=self.cwd, capture_output=True, text=True)
         return result.returncode, result.stdout, result.stderr
+
+    def spawn(self, args):
+        """Run attached to a real pseudo-TTY (for the interactive engine shell)."""
+        old_cwd = os.getcwd()
+        os.chdir(self.cwd)
+        try:
+            status = pty.spawn(self.argv(args))
+        finally:
+            os.chdir(old_cwd)
+        if hasattr(os, "waitstatus_to_exitcode"):
+            return os.waitstatus_to_exitcode(status)
+        return 0
