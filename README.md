@@ -25,7 +25,7 @@ VULCAN expects the original engine at:
 ```bash
 vulcan --help
 vulcan -m <module> -s "<option> <value>"
-vulcan -m <module> -s "target 192.168.1.10" -s "port 80"
+vulcan -m <module> -s "target <target-ip>" -s "port 80"
 vulcan -T targets.txt
 vulcan --infra ot --context ics --target 192.168.1.0/24
 ```

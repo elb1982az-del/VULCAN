@@ -52,7 +52,7 @@ class VulcanTests(unittest.TestCase):
     def test_forwards_exact_argv(self):
         cases = [
             ["-m", "exploits/routers/dlink/dir_645_password_disclosure"],
-            ["-m", "scanners/autopwn", "-s", "target 192.168.1.10"],
+            ["-m", "scanners/autopwn", "-s", "target 203.0.113.10"],
             ["-s", "target 10.0.0.1", "-s", "port 80", "-s", "verbosity 1"],
             ["-T", "/tmp/targets.txt"],
             ["--infra", "ot", "--context", "ics", "--target", "192.168.1.0/24"],
@@ -80,7 +80,7 @@ class VulcanTests(unittest.TestCase):
                 self.assertEqual(stderr, "")
 
     def test_stdout_printed_unchanged(self):
-        argv = ["-m", "m", "-s", "target 192.168.1.10"]
+        argv = ["-m", "m", "-s", "target 203.0.113.10"]
         code, stdout, _ = self.invoke(argv)
         self.assertEqual(code, 0)
         self.assertEqual(stdout, expected_stdout(argv))
