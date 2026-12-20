@@ -1,38 +1,36 @@
 # VULCAN
 
-VULCAN is my own custom harness for the RouterXPL-Forge engine. It is written
+VULCAN is my own custom harness for the EmbedXPL-Forge engine. It is written
 by me, elb1982az-del — this repository contains my own original code only.
 
-VULCAN is a thin harness: it forwards commands and flags unchanged to the
-RouterXPL-Forge engine CLI and prints its JSON output and exit code as-is.
+VULCAN is a thin harness: it forwards arguments unchanged to the original
+EmbedXPL-Forge engine CLI (`exf.py`) and prints its output and exit code as-is.
 
-## Requirement: RouterXPL-Forge engine (installed separately)
+## Requirement: original EmbedXPL-Forge engine (installed separately)
 
-VULCAN does **not** contain, clone, or redistribute the RouterXPL-Forge engine.
-You must install the RouterXPL-Forge engine yourself, separately, first:
+VULCAN does **not** contain, clone, or redistribute the EmbedXPL-Forge engine.
+You must install the original EmbedXPL-Forge engine yourself, separately, first:
 
-- Engine repository: https://github.com/elb1982az-del/elb1982-del
-- Credit: the RouterXPL-Forge engine and its EmbedXPL-Forge modules are the
-  work of their respective authors (elb1982az-del / RouterXPL-Forge, and the
-  EmbedXPL-Forge authors). All credit for the engine belongs to them.
+- Engine repository: https://github.com/Zeeeepa/EmbedXPL-Forge
+- Credit: EmbedXPL-Forge and all of its modules are the work of its authors
+  (Zeeeepa / EmbedXPL-Forge). All credit for the engine belongs to them.
 
-VULCAN expects the engine at:
+VULCAN expects the original engine at:
 
-- `/opt/RouterXPL-Forge/engine/engine_cli.py`
-- `/opt/RouterXPL-Forge/.venv/bin/python`
+- `/opt/EmbedXPL-Forge/exf.py`
+- `/opt/EmbedXPL-Forge/.venv/bin/python`
 
 ## Usage
 
 ```bash
-./bin/vulcan --help
-./bin/vulcan doctor
-./bin/vulcan discover --network 192.168.1.0/24 --timing 4
-./bin/vulcan fingerprint --target 192.168.1.10
-./bin/vulcan check --module MODULE --target 192.168.1.10 --option KEY=VALUE
-./bin/vulcan run --module MODULE --target 192.168.1.10 --confirm VALUE
-./bin/vulcan wol --mac aa:bb:cc:dd:ee:ff --network 192.168.1.0/24 --count 3
-./bin/vulcan raw <engine args...>
+vulcan --help
+vulcan -m <module> -s "<option> <value>"
+vulcan -m <module> -s "target 192.168.1.10" -s "port 80"
+vulcan -T targets.txt
+vulcan --infra ot --context ics --target 192.168.1.0/24
 ```
+
+All flags are the original EmbedXPL-Forge CLI flags, passed through unchanged.
 
 ## Tests
 

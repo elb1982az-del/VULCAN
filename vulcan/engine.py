@@ -1,19 +1,22 @@
-"""Run the original RouterXPL-Forge engine CLI as a subprocess."""
+"""Run the original EmbedXPL-Forge engine CLI as a subprocess."""
 
+import os
 import subprocess
 
-DEFAULT_PYTHON = "/opt/RouterXPL-Forge/.venv/bin/python"
-DEFAULT_ENGINE_CLI = "/opt/RouterXPL-Forge/engine/engine_cli.py"
+ENGINE_ROOT = "/opt/EmbedXPL-Forge"
+DEFAULT_PYTHON = os.path.join(ENGINE_ROOT, ".venv", "bin", "python")
+DEFAULT_ENTRY = os.path.join(ENGINE_ROOT, "exf.py")
 
 
 class EngineRun:
-    """Invoke the engine CLI with caller-supplied arguments untouched."""
+    """Invoke the original EmbedXPL-Forge CLI with caller-supplied arguments untouched."""
 
-    def __init__(self, python=DEFAULT_PYTHON, engine_cli=DEFAULT_ENGINE_CLI):
+    def __init__(self, python=DEFAULT_PYTHON, entry=DEFAULT_ENTRY, cwd=ENGINE_ROOT):
         self.python = python
-        self.engine_cli = engine_cli
+        self.entry = entry
+        self.cwd = cwd
 
     def run(self, args):
-        argv = [self.python, self.engine_cli, *args]
-        result = subprocess.run(argv, capture_output=True, text=True)
+        argv = [self.python, self.entry, *args]
+        result = subprocess.run(argv, cwd=self.cwd, capture_output=True, text=True)
         return result.returncode, result.stdout, result.stderr

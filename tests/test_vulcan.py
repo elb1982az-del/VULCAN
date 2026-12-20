@@ -39,7 +39,7 @@ class VulcanTests(unittest.TestCase):
         fake_path = os.path.join(self.tmp.name, "fake_engine.py")
         with open(fake_path, "w", encoding="utf-8") as handle:
             handle.write(FAKE_ENGINE)
-        self.runner = EngineRun(python=sys.executable, engine_cli=fake_path)
+        self.runner = EngineRun(python=sys.executable, entry=fake_path, cwd=self.tmp.name)
 
     def invoke(self, argv, fake_exit=0):
         out = io.StringIO()
@@ -49,167 +49,48 @@ class VulcanTests(unittest.TestCase):
                 code = cli.main(argv, runner=self.runner)
         return code, out.getvalue(), err.getvalue()
 
-    def test_each_subcommand_forwards_exact_argv(self):
+    def test_forwards_exact_argv(self):
         cases = [
-            (["doctor"], ["doctor"]),
-            (
-                ["discover", "--network", "192.168.1.0/24", "--timing", "5"],
-                ["discover", "--network", "192.168.1.0/24", "--timing", "5"],
-            ),
-            (
-                ["fingerprint", "--target", "192.168.1.10"],
-                ["fingerprint", "--target", "192.168.1.10"],
-            ),
-            (
-                [
-                    "check",
-                    "--module",
-                    "http_title",
-                    "--target",
-                    "192.168.1.10",
-                    "--port",
-                    "80",
-                    "--option",
-                    "path=/",
-                    "--option",
-                    "method=GET",
-                    "--timeout",
-                    "2.5",
-                ],
-                [
-                    "check",
-                    "--module",
-                    "http_title",
-                    "--target",
-                    "192.168.1.10",
-                    "--port",
-                    "80",
-                    "--option",
-                    "path=/",
-                    "--option",
-                    "method=GET",
-                    "--timeout",
-                    "2.5",
-                ],
-            ),
-            (
-                [
-                    "run",
-                    "--module",
-                    "telnet_default",
-                    "--target",
-                    "192.168.1.10",
-                    "--confirm",
-                    "AUTHORIZED",
-                    "--port",
-                    "23",
-                    "--option",
-                    "user=admin",
-                    "--option",
-                    "password=admin",
-                    "--timeout",
-                    "3",
-                ],
-                [
-                    "run",
-                    "--module",
-                    "telnet_default",
-                    "--target",
-                    "192.168.1.10",
-                    "--confirm",
-                    "AUTHORIZED",
-                    "--port",
-                    "23",
-                    "--option",
-                    "user=admin",
-                    "--option",
-                    "password=admin",
-                    "--timeout",
-                    "3",
-                ],
-            ),
-            (
-                [
-                    "wol",
-                    "--mac",
-                    "aa:bb:cc:dd:ee:ff",
-                    "--network",
-                    "192.168.1.0/24",
-                    "--count",
-                    "4",
-                ],
-                [
-                    "wol",
-                    "--mac",
-                    "aa:bb:cc:dd:ee:ff",
-                    "--network",
-                    "192.168.1.0/24",
-                    "--count",
-                    "4",
-                ],
-            ),
-            (
-                ["raw", "discover", "--network", "10.0.0.0/24", "--timing", "2"],
-                ["discover", "--network", "10.0.0.0/24", "--timing", "2"],
-            ),
-            (["raw", "--help"], ["--help"]),
+            ["-m", "exploits/routers/dlink/dir_645_password_disclosure"],
+            ["-m", "scanners/autopwn", "-s", "target 192.168.1.10"],
+            ["-s", "target 10.0.0.1", "-s", "port 80", "-s", "verbosity 1"],
+            ["-T", "/tmp/targets.txt"],
+            ["--infra", "ot", "--context", "ics", "--target", "192.168.1.0/24"],
+            ["--help"],
+            [],
         ]
-        for argv, forwarded in cases:
-            with self.subTest(command=argv[0]):
+        for argv in cases:
+            with self.subTest(argv=argv):
                 code, stdout, stderr = self.invoke(argv)
                 self.assertEqual(code, 0)
-                self.assertEqual(stdout, expected_stdout(forwarded))
+                self.assertEqual(stdout, expected_stdout(argv))
                 self.assertEqual(stderr, "")
 
     def test_repeated_option_flags_preserved_in_order(self):
-        for subcommand, required in (
-            ("check", ["--module", "m", "--target", "t"]),
-            ("run", ["--module", "m", "--target", "t", "--confirm", "YES"]),
-        ):
-            with self.subTest(command=subcommand):
-                argv = [
-                    subcommand,
-                    *required,
-                    "--option",
-                    "first=1",
-                    "--option",
-                    "second=2",
-                    "--option",
-                    "third=3",
-                ]
-                code, stdout, _ = self.invoke(argv)
-                self.assertEqual(code, 0)
-                payload = json.loads(stdout)
-                forwarded = payload["argv"]
-                self.assertEqual(forwarded, argv)
-                self.assertEqual(
-                    [forwarded[i + 1] for i, item in enumerate(forwarded) if item == "--option"],
-                    ["first=1", "second=2", "third=3"],
-                )
+        argv = ["-m", "m", "-s", "first 1", "-s", "second 2", "-s", "third 3"]
+        code, stdout, _ = self.invoke(argv)
+        self.assertEqual(code, 0)
+        self.assertEqual(json.loads(stdout)["argv"], argv)
 
     def test_exit_codes_pass_through(self):
-        for fake_exit in (0, 1):
+        for fake_exit in (0, 1, 2):
             with self.subTest(exit_code=fake_exit):
-                code, stdout, stderr = self.invoke(["doctor"], fake_exit=fake_exit)
+                code, stdout, stderr = self.invoke(["-m", "m"], fake_exit=fake_exit)
                 self.assertEqual(code, fake_exit)
-                self.assertEqual(stdout, expected_stdout(["doctor"]))
+                self.assertEqual(stdout, expected_stdout(["-m", "m"]))
                 self.assertEqual(stderr, "")
 
-    def test_stdout_json_printed_unchanged(self):
-        argv = ["check", "--module", "m", "--target", "t", "--option", "k=v"]
+    def test_stdout_printed_unchanged(self):
+        argv = ["-m", "m", "-s", "target 192.168.1.10"]
         code, stdout, _ = self.invoke(argv)
         self.assertEqual(code, 0)
         self.assertEqual(stdout, expected_stdout(argv))
 
-    def test_help_lists_all_subcommands(self):
-        out = io.StringIO()
-        with contextlib.redirect_stdout(out):
-            with self.assertRaises(SystemExit) as caught:
-                cli.main(["--help"], runner=self.runner)
-        self.assertEqual(caught.exception.code, 0)
-        help_text = out.getvalue()
-        for name in ("doctor", "discover", "fingerprint", "check", "run", "wol", "raw"):
-            self.assertIn(name, help_text)
+    def test_no_added_flags(self):
+        argv = ["-m", "scanners/autopwn"]
+        code, stdout, _ = self.invoke(argv)
+        self.assertEqual(code, 0)
+        self.assertEqual(json.loads(stdout)["argv"], argv)
 
 
 if __name__ == "__main__":
