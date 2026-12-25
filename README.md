@@ -16,10 +16,9 @@ cd VULCAN
 
 That one command:
 
-1. checks the original EmbedXPL-Forge engine at `/opt/EmbedXPL-Forge`, and if it
-   is missing, clones it from https://github.com/Zeeeepa/EmbedXPL-Forge and
-   builds its `.venv` from its `requirements.txt` (the engine is installed
-   separately, never bundled here);
+1. checks the original EmbedXPL-Forge engine at `/opt/EmbedXPL-Forge` (override
+   with `VULCAN_ENGINE_ROOT`). The engine is installed separately and never
+   bundled here; if it is missing the script tells you what is needed;
 2. links the `vulcan` launcher into `/usr/local/bin` (or `~/.local/bin`);
 3. starts a tiny loopback-only practice login on `127.0.0.1` with username
    `admin` / password `admin` (made-up lab credentials, nothing external);
@@ -42,6 +41,8 @@ make test                     # unit tests
 ```
 
 Engine folder override: `VULCAN_ENGINE_ROOT=/path ./scripts/install.sh`.
+If you have an engine source URL, set `VULCAN_ENGINE_REPO=<url>` and the script
+will clone it and build its `.venv` for you.
 
 ## Requirement: original EmbedXPL-Forge engine (installed separately)
 

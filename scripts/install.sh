@@ -10,7 +10,7 @@ set -eu
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 REPO_DIR=$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd)
 ENGINE_DIR="${VULCAN_ENGINE_ROOT:-/opt/EmbedXPL-Forge}"
-ENGINE_REPO="https://github.com/Zeeeepa/EmbedXPL-Forge.git"
+ENGINE_REPO="${VULCAN_ENGINE_REPO:-}"
 RUN_DEMO=0
 
 for arg in "$@"; do
@@ -29,23 +29,28 @@ done
 
 # 1) original engine (installed separately, never redistributed here)
 if [ ! -f "$ENGINE_DIR/exf.py" ] || [ ! -x "$ENGINE_DIR/.venv/bin/python" ]; then
-  if [ -d "$ENGINE_DIR" ] && [ ! -f "$ENGINE_DIR/exf.py" ]; then
-    echo "Error: $ENGINE_DIR exists but does not look like the EmbedXPL-Forge engine." >&2
-    echo "Remove it or set VULCAN_ENGINE_ROOT to another folder." >&2
+  if [ -n "${VULCAN_ENGINE_REPO:-}" ]; then
+    command -v git >/dev/null 2>&1 || { echo "Error: git is required to fetch the engine." >&2; exit 1; }
+    command -v python3 >/dev/null 2>&1 || { echo "Error: python3 is required." >&2; exit 1; }
+    if [ ! -d "$ENGINE_DIR" ]; then
+      echo "Cloning the EmbedXPL-Forge engine from $VULCAN_ENGINE_REPO into $ENGINE_DIR ..."
+      mkdir -p "$(dirname "$ENGINE_DIR")" 2>/dev/null || true
+      git clone --depth 1 "$VULCAN_ENGINE_REPO" "$ENGINE_DIR"
+    fi
+    if [ ! -x "$ENGINE_DIR/.venv/bin/python" ]; then
+      echo "Creating the engine virtual environment ..."
+      python3 -m venv "$ENGINE_DIR/.venv"
+      "$ENGINE_DIR/.venv/bin/python" -m pip install --quiet --upgrade pip || true
+      "$ENGINE_DIR/.venv/bin/python" -m pip install --quiet -r "$ENGINE_DIR/requirements.txt"
+    fi
+  else
+    echo "Error: the original EmbedXPL-Forge engine was not found at $ENGINE_DIR" >&2
+    echo "VULCAN is a thin harness and does not include or redistribute the engine." >&2
+    echo "Install the original engine there (exf.py + its .venv), or point VULCAN at your copy:" >&2
+    echo "  VULCAN_ENGINE_ROOT=/path/to/EmbedXPL-Forge ./scripts/install.sh --demo" >&2
+    echo "If you have an engine repository URL, you can also run:" >&2
+    echo "  VULCAN_ENGINE_REPO=<url> ./scripts/install.sh --demo" >&2
     exit 1
-  fi
-  command -v git >/dev/null 2>&1 || { echo "Error: git is required to fetch the engine." >&2; exit 1; }
-  command -v python3 >/dev/null 2>&1 || { echo "Error: python3 is required." >&2; exit 1; }
-  if [ ! -d "$ENGINE_DIR" ]; then
-    echo "Cloning the original EmbedXPL-Forge engine into $ENGINE_DIR ..."
-    mkdir -p "$(dirname "$ENGINE_DIR")" 2>/dev/null || true
-    git clone --depth 1 "$ENGINE_REPO" "$ENGINE_DIR"
-  fi
-  if [ ! -x "$ENGINE_DIR/.venv/bin/python" ]; then
-    echo "Creating the engine virtual environment ..."
-    python3 -m venv "$ENGINE_DIR/.venv"
-    "$ENGINE_DIR/.venv/bin/python" -m pip install --quiet --upgrade pip || true
-    "$ENGINE_DIR/.venv/bin/python" -m pip install --quiet -r "$ENGINE_DIR/requirements.txt"
   fi
 fi
 
