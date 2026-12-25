@@ -4,7 +4,7 @@ import os
 import pty
 import subprocess
 
-ENGINE_ROOT = "/opt/EmbedXPL-Forge"
+ENGINE_ROOT = os.environ.get("VULCAN_ENGINE_ROOT", "/opt/EmbedXPL-Forge")
 DEFAULT_PYTHON = os.path.join(ENGINE_ROOT, ".venv", "bin", "python")
 DEFAULT_ENTRY = os.path.join(ENGINE_ROOT, "exf.py")
 

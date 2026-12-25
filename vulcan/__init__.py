@@ -1,1 +1,1 @@
-"""VULCAN: custom harness for the RouterXPL-Forge engine."""
+"""VULCAN: custom thin harness for the EmbedXPL-Forge engine."""
